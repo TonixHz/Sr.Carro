@@ -60,7 +60,7 @@
     .hud strong{color:var(--lime);font-size:15px}
     canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111820;border-radius:14px;border:1px solid #ffffff18;touch-action:manipulation}
     .game-controls{display:flex;justify-content:center;gap:10px;margin-top:13px;align-items:center}
-    .jump{min-width:150px;padding:13px 25px}
+    .jump{min-width:150px;padding:13px 25px}.menu-return{background:#252532;border:1px solid #ffffff35;color:#f5f4f7;border-radius:10px;padding:13px 18px;font-size:12px;font-weight:900;cursor:pointer}
     .hint{color:var(--muted);font-size:11px;text-align:center;margin:10px 0 0}
     @media(max-width:720px){.hero{grid-template-columns:1fr;padding:48px 0 28px;gap:24px}.hero-art{min-height:190px}.pixel-car{font-size:82px}h1{letter-spacing:-2.8px}.games{grid-template-columns:1fr 1fr}.game-thumb{height:125px}.tag{font-size:10px}}
     @media(max-width:470px){.wrap{width:min(100% - 28px,1100px)}header{height:65px}.hero{padding-top:38px}.intro{font-size:15px}.games{grid-template-columns:1fr}.game-thumb{height:145px}.section-head{align-items:start;flex-direction:column;gap:5px}footer{flex-direction:column}}
@@ -127,7 +127,7 @@
       <div class="game-top"><h2 id="gameTitle">NEON RUN <span style="color:#c8ff4d">/</span> 01</h2><button class="close" id="closeGame" aria-label="Cerrar">×</button></div>
       <div class="hud"><span>PUNTOS: <strong id="score">0</strong></span><span>RÉCORD: <strong id="best">0</strong></span></div>
       <canvas id="game" width="800" height="450" aria-label="Juego Neon Run"></canvas>
-      <div class="game-controls"><button class="primary jump" id="jumpButton">SALTAR</button></div>
+      <div class="game-controls"><button class="primary jump" id="jumpButton">SALTAR</button><button class="menu-return" id="returnMenu" hidden>VOLVER AL MENÚ</button></div>
       <p class="hint" id="gameHint">Tocá SALTAR o la pantalla · También podés usar espacio o ↑</p>
     </div>
   </div>
@@ -146,6 +146,7 @@
     function openGame(){modal.classList.add('open');resetGame();canvas.focus?.()}
     function closeGame(){modal.classList.remove('open');running=false;cancelAnimationFrame(raf)}
     function resetGame(){
+      document.getElementById('returnMenu').hidden=true;
       cancelAnimationFrame(raf);running=false;started=false;over=false;score=0;speed=6;spawn=0;obstacles=[];
       player.y=ground-player.h;player.vy=0;player.onGround=true;
       scoreEl.textContent='0';hint.textContent='Tocá SALTAR o la pantalla · También podés usar espacio o ↑';
@@ -203,11 +204,13 @@
       ctx.textAlign='center';ctx.fillStyle='#ff5c91';ctx.font='900 38px system-ui';ctx.fillText('GAME OVER',400,175);
       ctx.fillStyle='#f5f4f7';ctx.font='bold 20px system-ui';ctx.fillText('Puntaje: '+final,400,215);
       ctx.fillStyle='#c8ff4d';ctx.font='bold 17px system-ui';ctx.fillText('TOCÁ SALTAR PARA REINTENTAR',400,270);
-      hint.textContent='¡Buen intento! Tocá SALTAR para volver a jugar.';
+      document.getElementById('returnMenu').hidden=false;
+      hint.textContent='¡Buen intento! Tocá SALTAR para reintentar o VOLVER AL MENÚ para salir.';
     }
     document.getElementById('heroPlay').addEventListener('click',openGame);
     document.getElementById('cardPlay').addEventListener('click',openGame);
     document.getElementById('closeGame').addEventListener('click',closeGame);
+    document.getElementById('returnMenu').addEventListener('click',closeGame);
     document.getElementById('jumpButton').addEventListener('click',jump);
     canvas.addEventListener('pointerdown',jump);
     document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){if(modal.classList.contains('open')){e.preventDefault();jump()}}if(e.code==='Escape')closeGame()});

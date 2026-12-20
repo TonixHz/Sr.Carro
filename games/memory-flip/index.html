@@ -4,83 +4,137 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090b14">
-<meta name="description" content="Memory Flip: encontrá las parejas en el menor número de movimientos. Un juego gratis de Sr.Carro.">
+<meta name="description" content="Memory Flip de Sr.Carro: encontrá todas las parejas.">
 <title>Memory Flip — Sr.Carro</title>
 <style>
-:root{color-scheme:dark;--bg:#090b14;--panel:#121727;--line:#252e46;--muted:#9ba7c2;--violet:#a78bfa;--cyan:#67e8f9}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#202044 0,transparent 48%),var(--bg);color:#f5f6ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:22px 16px 40px}
-.wrap{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.back{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:14px}.brand{font-size:12px;letter-spacing:3px;color:var(--muted);font-weight:900}
-header{text-align:center;padding:34px 0 22px}h1{font-size:clamp(34px,8vw,54px);margin:0;letter-spacing:-2px}h1 span{color:var(--violet)}.sub{color:var(--muted);margin:9px 0 0;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#121727d9;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:800}
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{display:grid;place-items:center;border:1px solid #343c59;padding:0;aspect-ratio:1;min-width:0;border-radius:15px;background:linear-gradient(145deg,#222b46,#141a2c);color:#9aa8ca;font-family:inherit;font-size:clamp(20px,5vw,30px);font-weight:900;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .18s ease,border-color .18s ease,transform .18s ease}.card.flipped{background:linear-gradient(145deg,#292344,#171c31);border-color:#7660b7;color:#fff;font-size:clamp(25px,7vw,43px);transform:scale(.98)}.card.matched{background:linear-gradient(145deg,#153c3a,#172c36);border-color:#43c6a5;color:#fff;font-size:clamp(25px,7vw,43px);box-shadow:0 0 18px #43c6a533;cursor:default}
-.actions{display:flex;justify-content:center;gap:10px;margin:20px 0}.btn{border:1px solid #51427f;background:#8b5cf6;color:white;padding:12px 19px;border-radius:12px;font-weight:800;cursor:pointer}.btn.secondary{background:#171d30;border-color:var(--line);color:#dbe2f5}.hint{text-align:center;color:var(--muted);font-size:12px;min-height:18px}
-.overlay{position:fixed;inset:0;background:#050711d9;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.dialog{width:min(100%,360px);background:#151b2d;border:1px solid #51427f;border-radius:22px;padding:28px;text-align:center;box-shadow:0 20px 80px #0009}.dialog .emoji{font-size:46px}.dialog h2{margin:10px 0 5px;font-size:27px}.dialog p{color:var(--muted);line-height:1.5}
-@media(max-width:420px){body{padding:16px 12px 30px}.board{gap:7px}.face{border-radius:11px}.stats{gap:7px}.stat{padding:10px 5px}.stat b{font-size:21px}}
+:root{color-scheme:dark;--bg:#090b14;--panel:#141b2d;--line:#29334d;--muted:#9ba8c4;--violet:#a78bfa;--cyan:#67e8f9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:18px 14px 34px;background:radial-gradient(ellipse at 50% 0,#25204a 0,transparent 48%),var(--bg);color:#f5f6ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(100%,620px);margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+a{color:#c4b5fd;text-decoration:none;font-size:13px;font-weight:800}
+.brand{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:900}
+header{text-align:center;padding:28px 0 18px}
+h1{font-size:clamp(34px,9vw,52px);line-height:1;margin:0;letter-spacing:-2px}
+h1 span{color:var(--violet)}
+.sub{color:var(--muted);font-size:14px;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 14px}
+.stat{background:#141b2de8;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.stat small{font-size:9px;letter-spacing:1.3px;color:var(--muted);font-weight:900}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.card{appearance:none;-webkit-appearance:none;border:1px solid #35405e;border-radius:14px;aspect-ratio:1;padding:0;min-width:0;background:linear-gradient(145deg,#26314f,#151d31);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .12s,background .12s}
+.card:active{transform:scale(.96)}
+.card .question{font-family:system-ui,sans-serif;font-size:clamp(24px,7vw,36px);font-weight:900;color:#9caed5;line-height:1}
+.card .symbol{display:none;width:56%;height:56%}
+.card.open,.card.done{background:linear-gradient(145deg,#292344,#171c31);border-color:#9b83e6}
+.card.open .question,.card.done .question{display:none}
+.card.open .symbol,.card.done .symbol{display:block}
+.card.done{background:linear-gradient(145deg,#153c3a,#172c36);border-color:#43c6a5;cursor:default}
+.card:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.controls{display:flex;justify-content:center;gap:10px;margin:17px 0 12px}
+.btn{border:1px solid #6951a6;border-radius:12px;background:#8b5cf6;color:white;padding:12px 18px;font:800 14px system-ui;cursor:pointer}
+.btn.alt{background:#171f32;border-color:var(--line);color:#e0e7ff}
+.message{text-align:center;min-height:22px;color:var(--muted);font-size:13px;margin:8px 0}
+.overlay{position:fixed;inset:0;background:#03050bdc;display:none;place-items:center;padding:20px;z-index:5}
+.overlay.visible{display:grid}
+.dialog{width:min(100%,350px);padding:27px 22px;text-align:center;background:#151d30;border:1px solid #6951a6;border-radius:22px;box-shadow:0 20px 80px #000b}
+.dialog .trophy{font-size:42px}
+.dialog h2{margin:8px 0;font-size:27px}
+.dialog p{color:var(--muted);line-height:1.5}
+@media(max-width:390px){.board{gap:7px}.card{border-radius:11px}.stats{gap:6px}.stat strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="top"><a class="back" href="../../index.html">← VOLVER A SR.CARRO</a><div class="brand">SR.CARRO</div></div>
- <header><h1>MEMORY <span>FLIP</span></h1><p class="sub">Encontrá las 8 parejas. Menos movimientos = mejor partida.</p></header>
- <section class="stats" aria-label="Estadísticas de partida">
-  <div class="stat"><b id="moves">0</b><small>MOVIMIENTOS</small></div>
-  <div class="stat"><b id="time">00:00</b><small>TIEMPO</small></div>
-  <div class="stat"><b id="best">—</b><small>RÉCORD (MOV.)</small></div>
- </section>
- <main id="board" class="board" aria-label="Tablero de memoria"></main>
- <div class="actions"><button class="btn" id="restart">↻ Reiniciar</button><button class="btn secondary" id="back">Salir</button></div>
- <p class="hint" id="hint" aria-live="polite">Tocá dos cartas para encontrar una pareja.</p>
+  <nav class="top"><a href="../../index.html">← VOLVER A SR.CARRO</a><span class="brand">SR.CARRO</span></nav>
+  <header><h1>MEMORY <span>FLIP</span></h1><p class="sub">Encontrá las 8 parejas. ¡Cuantos menos movimientos, mejor!</p></header>
+  <section class="stats" aria-label="Estadísticas">
+    <div class="stat"><strong id="moves">0</strong><small>MOVIMIENTOS</small></div>
+    <div class="stat"><strong id="clock">00:00</strong><small>TIEMPO</small></div>
+    <div class="stat"><strong id="best">—</strong><small>RÉCORD</small></div>
+  </section>
+  <main id="board" class="board" aria-label="Tablero de 16 cartas"></main>
+  <div class="controls"><button class="btn" id="restart" type="button">↻ Reiniciar</button><button class="btn alt" id="exit" type="button">Salir</button></div>
+  <p class="message" id="message" aria-live="polite">Tocá una carta para revelar su figura.</p>
 </div>
 <div class="overlay" id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
- <div class="dialog"><div class="emoji">🏆</div><h2 id="winTitle">¡Memoria perfecta!</h2><p id="result"></p><button class="btn" id="again">Jugar otra vez</button></div>
+  <div class="dialog"><div class="trophy">★</div><h2 id="winTitle">¡Lo lograste!</h2><p id="result"></p><button class="btn" id="playAgain" type="button">Jugar otra vez</button></div>
 </div>
 <script>
 (()=>{
- const symbols=['🚀','🎮','👾','💎','⚡','🛸','🔥','🌙'];
- const board=document.getElementById('board'),movesEl=document.getElementById('moves'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best'),hint=document.getElementById('hint');
- const bestKey='srcarro_memory_best_moves';
- let deck=[],first=null,lock=false,moves=0,matches=0,seconds=0,ticker=null,started=false;
- const best=Number(localStorage.getItem(bestKey))||0;bestEl.textContent=best||'—';
- const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const format=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
- function startClock(){if(started)return;started=true;ticker=setInterval(()=>{seconds++;timeEl.textContent=format(seconds)},1000)}
- function newGame(){
-  clearInterval(ticker);ticker=null;started=false;seconds=0;moves=0;matches=0;first=null;lock=false;
-  movesEl.textContent='0';timeEl.textContent='00:00';hint.textContent='Tocá dos cartas para encontrar una pareja.';
-  document.getElementById('win').classList.remove('show');
-  deck=shuffle([...symbols,...symbols]);board.innerHTML='';
-  deck.forEach((symbol,index)=>{
-   const button=document.createElement('button');button.className='card';button.type='button';button.dataset.symbol=symbol;button.dataset.index=index;button.setAttribute('aria-label','Carta oculta');
-   button.textContent='?';
-   button.addEventListener('click',()=>flip(button));board.appendChild(button);
-  });
- }
- function flip(card){
-  if(lock||card.classList.contains('flipped')||card.classList.contains('matched'))return;
-  startClock();card.classList.add('flipped');card.textContent=card.dataset.symbol;card.setAttribute('aria-label','Carta '+card.dataset.symbol);
-  if(!first){first=card;return}
-  moves++;movesEl.textContent=moves;
-  if(first.dataset.symbol===card.dataset.symbol){
-   first.classList.add('matched');card.classList.add('matched');first=null;matches++;
-   hint.textContent='¡Pareja encontrada!';
-   if(matches===symbols.length)finish();
-  }else{
-   lock=true;const previous=first;first=null;hint.textContent='No coinciden. ¡Probá otra vez!';
-   setTimeout(()=>{previous.classList.remove('flipped');card.classList.remove('flipped');previous.textContent='?';card.textContent='?';previous.setAttribute('aria-label','Carta oculta');card.setAttribute('aria-label','Carta oculta');lock=false},750);
+  "use strict";
+  const figures=[
+    '<circle cx="32" cy="32" r="19" fill="#fb7185"/>',
+    '<rect x="14" y="14" width="36" height="36" rx="5" fill="#60a5fa"/>',
+    '<path d="M32 10 55 51H9Z" fill="#fbbf24"/>',
+    '<path d="M32 7 57 32 32 57 7 32Z" fill="#c084fc"/>',
+    '<path d="m32 7 6.8 16.1L56 25l-13 11.2L47 53 32 43.5 17 53l4-16.8L8 25l17.2-1.9Z" fill="#34d399"/>',
+    '<path d="M32 7 53 19v26L32 57 11 45V19Z" fill="#22d3ee"/>',
+    '<path d="M37 7 16 35h14l-4 22 22-31H34Z" fill="#f97316"/>',
+    '<path d="M32 8a24 24 0 1 0 24 27A20 20 0 0 1 32 8Z" fill="#e879f9"/>'
+  ];
+  const names=["círculo","cuadrado","triángulo","rombo","estrella","hexágono","rayo","luna"];
+  const board=document.getElementById("board");
+  const movesNode=document.getElementById("moves");
+  const clockNode=document.getElementById("clock");
+  const bestNode=document.getElementById("best");
+  const message=document.getElementById("message");
+  const bestKey="srcarro_memory_best_v2";
+  let first=null,locked=false,moves=0,found=0,seconds=0,timer=null,started=false,round=0;
+  function readBest(){try{return Number(localStorage.getItem(bestKey))||0}catch(e){return 0}}
+  function writeBest(n){try{localStorage.setItem(bestKey,String(n))}catch(e){}}
+  function timeText(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+  function startTimer(){if(started)return;started=true;timer=setInterval(()=>{seconds++;clockNode.textContent=timeText(seconds)},1000)}
+  function shuffled(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function makeCard(id){
+    const b=document.createElement("button");
+    b.type="button";b.className="card";b.dataset.id=String(id);
+    b.setAttribute("aria-label","Carta oculta");
+    b.innerHTML='<span class="question" aria-hidden="true">?</span><svg class="symbol" viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+figures[id]+'</svg>';
+    b.addEventListener("click",()=>reveal(b));
+    return b;
   }
- }
- function finish(){
-  clearInterval(ticker);ticker=null;
-  const old=Number(localStorage.getItem(bestKey))||0;let record=!old||moves<old;
-  if(record){localStorage.setItem(bestKey,String(moves));bestEl.textContent=moves}
-  document.getElementById('result').textContent='Completaste las 8 parejas en '+moves+' movimientos y '+format(seconds)+'. '+(record?'¡Nuevo récord!':'Tu récord sigue siendo '+old+' movimientos.');
-  setTimeout(()=>document.getElementById('win').classList.add('show'),350);
- }
- document.getElementById('restart').addEventListener('click',newGame);
- document.getElementById('again').addEventListener('click',newGame);
- document.getElementById('back').addEventListener('click',()=>location.href='../../index.html');
- newGame();
+  function newGame(){
+    round++;clearInterval(timer);timer=null;started=false;first=null;locked=false;moves=0;found=0;seconds=0;
+    movesNode.textContent="0";clockNode.textContent="00:00";message.textContent="Tocá una carta para revelar su figura.";
+    document.getElementById("win").classList.remove("visible");
+    board.replaceChildren();
+    shuffled([...Array(8).keys(),...Array(8).keys()]).forEach(id=>board.appendChild(makeCard(id)));
+    bestNode.textContent=readBest()||"—";
+  }
+  function reveal(card){
+    if(locked||card.classList.contains("open")||card.classList.contains("done"))return;
+    startTimer();card.classList.add("open");card.setAttribute("aria-label","Figura: "+names[Number(card.dataset.id)]);
+    if(!first){first=card;return}
+    moves++;movesNode.textContent=String(moves);
+    if(first.dataset.id===card.dataset.id){
+      first.classList.replace("open","done");card.classList.replace("open","done");first=null;found++;
+      message.textContent="¡Bien! Encontraste una pareja.";
+      if(found===8)complete();
+    }else{
+      locked=true;const previous=first;first=null;message.textContent="No son iguales. ¡Seguí intentando!";
+      const thisRound=round;
+      setTimeout(()=>{
+        if(thisRound!==round)return;
+        previous.classList.remove("open");card.classList.remove("open");
+        previous.setAttribute("aria-label","Carta oculta");card.setAttribute("aria-label","Carta oculta");locked=false;
+      },850);
+    }
+  }
+  function complete(){
+    clearInterval(timer);timer=null;
+    const old=readBest(),record=!old||moves<old;
+    if(record)writeBest(moves);
+    bestNode.textContent=record?String(moves):(old||"—");
+    document.getElementById("result").textContent="Terminaste en "+moves+" movimientos y "+timeText(seconds)+"."+(record?" ¡Nuevo récord!":" Tu mejor marca es "+old+" movimientos.");
+    setTimeout(()=>document.getElementById("win").classList.add("visible"),300);
+  }
+  document.getElementById("restart").addEventListener("click",newGame);
+  document.getElementById("playAgain").addEventListener("click",newGame);
+  document.getElementById("exit").addEventListener("click",()=>{location.href="../../index.html"});
+  newGame();
 })();
 </script>
 </body>

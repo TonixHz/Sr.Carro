@@ -31,7 +31,7 @@ h1{font-size:clamp(38px,9vw,58px);letter-spacing:-3px;line-height:1;margin:15px 
 </section>
 <div class="arena" id="arena">
 <button class="target" id="target" aria-label="Tocar objetivo">✦</button>
-<div class="overlay" id="overlay"><div class="panel"><h2 id="overlayTitle">¿Qué tan rápido sos?</h2><p id="overlayText">Tenés 20 segundos para tocar todos los objetivos que puedas. Cada toque suma un punto. ¡Que no se escape ninguno!</p><button class="btn" id="start">EMPEZAR</button></div></div>
+<div class="overlay" id="overlay"><div class="panel"><h2 id="overlayTitle">¿Qué tan rápido sos?</h2><p id="overlayText">Tenés 20 segundos para tocar todos los objetivos que puedas. Cada toque suma un punto. ¡Que no se escape ninguno!</p><button class="btn" id="start">EMPEZAR</button><button class="btn hidden" id="returnMenu" type="button" style="margin-top:10px;background:#252532;border:1px solid #ffffff35">VOLVER AL MENÚ</button></div></div>
 </div>
 <div class="foot"><span>TOCÁ EL CÍRCULO LO MÁS RÁPIDO POSIBLE</span><span class="combo" id="combo"></span></div>
 <p class="tip">Juego gratuito · Récord guardado en este dispositivo</p>
@@ -41,11 +41,12 @@ const arena=document.getElementById('arena'),target=document.getElementById('tar
 let score=0,time=20,timer=null,playing=false,combo=0,best=Number(localStorage.getItem('srcarro-taprush-best')||0);
 bestEl.textContent=best;
 function moveTarget(){const pad=42;const x=pad+Math.random()*(arena.clientWidth-pad*2);const y=pad+Math.random()*(arena.clientHeight-pad*2);target.style.left=x+'px';target.style.top=y+'px';}
-function begin(){clearInterval(timer);score=0;time=20;combo=0;playing=true;scoreEl.textContent='0';timeEl.textContent='20';comboEl.textContent='';overlay.classList.add('hidden');target.classList.add('show');moveTarget();timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish()},1000)}
+function begin(){document.getElementById('returnMenu').classList.add('hidden');clearInterval(timer);score=0;time=20;combo=0;playing=true;scoreEl.textContent='0';timeEl.textContent='20';comboEl.textContent='';overlay.classList.add('hidden');target.classList.add('show');moveTarget();timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish()},1000)}
 function finish(){playing=false;clearInterval(timer);target.classList.remove('show');if(score>best){best=score;localStorage.setItem('srcarro-taprush-best',String(best));bestEl.textContent=best}document.getElementById('overlayTitle').textContent='¡Tiempo!';
-document.getElementById('overlayText').textContent='Conseguiste '+score+' puntos. '+(score>=best?'¡Nuevo récord!':'Tu récord es '+best+'.')+' ¿Podés superarlo?';document.getElementById('start').textContent='JUGAR OTRA VEZ';overlay.classList.remove('hidden')}
+document.getElementById('overlayText').textContent='Conseguiste '+score+' puntos. '+(score>=best?'¡Nuevo récord!':'Tu récord es '+best+'.')+' ¿Podés superarlo?';document.getElementById('start').textContent='JUGAR OTRA VEZ';overlay.classList.remove('hidden');document.getElementById('returnMenu').classList.remove('hidden')}
 target.addEventListener('pointerdown',e=>{e.preventDefault();if(!playing)return;score++;combo++;scoreEl.textContent=score;comboEl.textContent=combo>=5?'RACHA x'+combo:'';moveTarget()});
 document.getElementById('start').addEventListener('click',begin);
+document.getElementById('returnMenu').addEventListener('click',()=>{location.href='../../index.html'});
 window.addEventListener('resize',()=>{if(playing)moveTarget()});
 </script>
 </body>

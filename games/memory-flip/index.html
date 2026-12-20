@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<meta name="description" content="Memory Flip: encontrá las parejas en el menor número de movimientos. Un juego gratis de Sr.Carro.">
+<title>Memory Flip — Sr.Carro</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#121727;--line:#252e46;--muted:#9ba7c2;--violet:#a78bfa;--cyan:#67e8f9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#202044 0,transparent 48%),var(--bg);color:#f5f6ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:22px 16px 40px}
+.wrap{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.back{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:14px}.brand{font-size:12px;letter-spacing:3px;color:var(--muted);font-weight:900}
+header{text-align:center;padding:34px 0 22px}h1{font-size:clamp(34px,8vw,54px);margin:0;letter-spacing:-2px}h1 span{color:var(--violet)}.sub{color:var(--muted);margin:9px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{background:#121727d9;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:800}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;perspective:900px}.card{border:0;padding:0;background:none;aspect-ratio:1;cursor:pointer;perspective:700px;min-width:0}.inner{height:100%;width:100%;position:relative;transform-style:preserve-3d;transition:transform .32s cubic-bezier(.2,.7,.2,1)}.card.flipped .inner,.card.matched .inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:15px;backface-visibility:hidden;border:1px solid #343c59;font-size:clamp(25px,7vw,43px);user-select:none}.front{background:linear-gradient(145deg,#222b46,#141a2c);color:#9aa8ca;font-size:clamp(20px,5vw,30px);font-weight:900}.front:after{content:"?"}.backface{transform:rotateY(180deg);background:linear-gradient(145deg,#292344,#171c31);border-color:#7660b7}.matched .backface{border-color:#43c6a5;background:linear-gradient(145deg,#153c3a,#172c36);box-shadow:0 0 18px #43c6a533}
+.actions{display:flex;justify-content:center;gap:10px;margin:20px 0}.btn{border:1px solid #51427f;background:#8b5cf6;color:white;padding:12px 19px;border-radius:12px;font-weight:800;cursor:pointer}.btn.secondary{background:#171d30;border-color:var(--line);color:#dbe2f5}.hint{text-align:center;color:var(--muted);font-size:12px;min-height:18px}
+.overlay{position:fixed;inset:0;background:#050711d9;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.dialog{width:min(100%,360px);background:#151b2d;border:1px solid #51427f;border-radius:22px;padding:28px;text-align:center;box-shadow:0 20px 80px #0009}.dialog .emoji{font-size:46px}.dialog h2{margin:10px 0 5px;font-size:27px}.dialog p{color:var(--muted);line-height:1.5}
+@media(max-width:420px){body{padding:16px 12px 30px}.board{gap:7px}.face{border-radius:11px}.stats{gap:7px}.stat{padding:10px 5px}.stat b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a class="back" href="../../index.html">← VOLVER A SR.CARRO</a><div class="brand">SR.CARRO</div></div>
+ <header><h1>MEMORY <span>FLIP</span></h1><p class="sub">Encontrá las 8 parejas. Menos movimientos = mejor partida.</p></header>
+ <section class="stats" aria-label="Estadísticas de partida">
+  <div class="stat"><b id="moves">0</b><small>MOVIMIENTOS</small></div>
+  <div class="stat"><b id="time">00:00</b><small>TIEMPO</small></div>
+  <div class="stat"><b id="best">—</b><small>RÉCORD (MOV.)</small></div>
+ </section>
+ <main id="board" class="board" aria-label="Tablero de memoria"></main>
+ <div class="actions"><button class="btn" id="restart">↻ Reiniciar</button><button class="btn secondary" id="back">Salir</button></div>
+ <p class="hint" id="hint" aria-live="polite">Tocá dos cartas para encontrar una pareja.</p>
+</div>
+<div class="overlay" id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+ <div class="dialog"><div class="emoji">🏆</div><h2 id="winTitle">¡Memoria perfecta!</h2><p id="result"></p><button class="btn" id="again">Jugar otra vez</button></div>
+</div>
+<script>
+(()=>{
+ const symbols=['🚀','🎮','👾','💎','⚡','🛸','🔥','🌙'];
+ const board=document.getElementById('board'),movesEl=document.getElementById('moves'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best'),hint=document.getElementById('hint');
+ const bestKey='srcarro_memory_best_moves';
+ let deck=[],first=null,lock=false,moves=0,matches=0,seconds=0,ticker=null,started=false;
+ const best=Number(localStorage.getItem(bestKey))||0;bestEl.textContent=best||'—';
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const format=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ function startClock(){if(started)return;started=true;ticker=setInterval(()=>{seconds++;timeEl.textContent=format(seconds)},1000)}
+ function newGame(){
+  clearInterval(ticker);ticker=null;started=false;seconds=0;moves=0;matches=0;first=null;lock=false;
+  movesEl.textContent='0';timeEl.textContent='00:00';hint.textContent='Tocá dos cartas para encontrar una pareja.';
+  document.getElementById('win').classList.remove('show');
+  deck=shuffle([...symbols,...symbols]);board.innerHTML='';
+  deck.forEach((symbol,index)=>{
+   const button=document.createElement('button');button.className='card';button.type='button';button.dataset.symbol=symbol;button.dataset.index=index;button.setAttribute('aria-label','Carta oculta');
+   button.innerHTML='<span class="inner"><span class="face front"></span><span class="face backface">'+symbol+'</span></span>';
+   button.addEventListener('click',()=>flip(button));board.appendChild(button);
+  });
+ }
+ function flip(card){
+  if(lock||card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  startClock();card.classList.add('flipped');card.setAttribute('aria-label','Carta '+card.dataset.symbol);
+  if(!first){first=card;return}
+  moves++;movesEl.textContent=moves;
+  if(first.dataset.symbol===card.dataset.symbol){
+   first.classList.add('matched');card.classList.add('matched');first=null;matches++;
+   hint.textContent='¡Pareja encontrada!';
+   if(matches===symbols.length)finish();
+  }else{
+   lock=true;const previous=first;first=null;hint.textContent='No coinciden. ¡Probá otra vez!';
+   setTimeout(()=>{previous.classList.remove('flipped');card.classList.remove('flipped');previous.setAttribute('aria-label','Carta oculta');card.setAttribute('aria-label','Carta oculta');lock=false},750);
+  }
+ }
+ function finish(){
+  clearInterval(ticker);ticker=null;
+  const old=Number(localStorage.getItem(bestKey))||0;let record=!old||moves<old;
+  if(record){localStorage.setItem(bestKey,String(moves));bestEl.textContent=moves}
+  document.getElementById('result').textContent='Completaste las 8 parejas en '+moves+' movimientos y '+format(seconds)+'. '+(record?'¡Nuevo récord!':'Tu récord sigue siendo '+old+' movimientos.');
+  setTimeout(()=>document.getElementById('win').classList.add('show'),350);
+ }
+ document.getElementById('restart').addEventListener('click',newGame);
+ document.getElementById('again').addEventListener('click',newGame);
+ document.getElementById('back').addEventListener('click',()=>location.href='../../index.html');
+ newGame();
+})();
+</script>
+</body>
+</html>

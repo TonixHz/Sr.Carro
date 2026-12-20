@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101014">
+<title>Tap Rush — Sr.Carro</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--line:#33333e;--text:#f5f4f7;--muted:#a5a3af;--lime:#c8ff4d;--pink:#ff5c91}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#2b2638,transparent 42%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;justify-content:center;padding:18px}
+main{width:min(680px,100%)}header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px}.brand{font-weight:950;letter-spacing:-1px;font-size:20px}.brand b{display:inline-grid;place-items:center;background:var(--lime);color:#111;width:30px;height:30px;border-radius:9px;margin-right:7px}.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:9px 12px;border-radius:11px}
+h1{font-size:clamp(38px,9vw,58px);letter-spacing:-3px;line-height:1;margin:15px 0 8px}h1 span{color:var(--pink)}.sub{color:var(--muted);margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:800}.stat strong{font-size:25px;display:block;margin-top:2px}
+.arena{height:min(54vh,390px);min-height:280px;position:relative;overflow:hidden;background:linear-gradient(145deg,#1d202b,#171720);border:1px solid var(--line);border-radius:22px;touch-action:manipulation}
+.arena:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.target{position:absolute;width:66px;height:66px;border:0;border-radius:50%;background:var(--pink);box-shadow:0 0 0 8px #ff5c9120,0 8px 24px #0008;display:none;place-items:center;font-size:26px;cursor:pointer;touch-action:manipulation;transform:translate(-50%,-50%);z-index:2}
+.target:active{transform:translate(-50%,-50%) scale(.9)}.target.show{display:grid;animation:pop .13s ease-out}
+@keyframes pop{from{scale:.6}to{scale:1}}
+.overlay{position:absolute;inset:0;z-index:3;background:#101014d9;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}.overlay.hidden{display:none}.panel{max-width:340px}.panel h2{font-size:27px;margin:0 0 9px}.panel p{color:var(--muted);line-height:1.5;font-size:14px}.btn{border:0;background:var(--lime);color:#111;font-weight:950;padding:14px 24px;border-radius:13px;font-size:14px;cursor:pointer;margin-top:8px}.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:var(--muted);font-size:12px}.combo{color:var(--lime);font-weight:900}.tip{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(max-width:420px){body{padding:14px}.stat{padding:10px 5px}.stat strong{font-size:22px}.target{width:62px;height:62px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><b>S</b>SR.CARRO</div><a class="back" href="../../index.html">← Volver a juegos</a></header>
+<div style="text-align:center"><div style="color:var(--lime);font-size:11px;font-weight:900;letter-spacing:2px">MINIJUEGO 02</div><h1>TAP <span>RUSH</span></h1><p class="sub">Tus reflejos contra el reloj.</p></div>
+<section class="stats">
+<div class="stat"><small>PUNTOS</small><strong id="score">0</strong></div>
+<div class="stat"><small>TIEMPO</small><strong id="time">20</strong></div>
+<div class="stat"><small>RÉCORD</small><strong id="best">0</strong></div>
+</section>
+<div class="arena" id="arena">
+<button class="target" id="target" aria-label="Tocar objetivo">✦</button>
+<div class="overlay" id="overlay"><div class="panel"><h2 id="overlayTitle">¿Qué tan rápido sos?</h2><p id="overlayText">Tenés 20 segundos para tocar todos los objetivos que puedas. Cada toque suma un punto. ¡Que no se escape ninguno!</p><button class="btn" id="start">EMPEZAR</button></div></div>
+</div>
+<div class="foot"><span>TOCÁ EL CÍRCULO LO MÁS RÁPIDO POSIBLE</span><span class="combo" id="combo"></span></div>
+<p class="tip">Juego gratuito · Récord guardado en este dispositivo</p>
+</main>
+<script>
+const arena=document.getElementById('arena'),target=document.getElementById('target'),overlay=document.getElementById('overlay'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),bestEl=document.getElementById('best'),comboEl=document.getElementById('combo');
+let score=0,time=20,timer=null,playing=false,combo=0,best=Number(localStorage.getItem('srcarro-taprush-best')||0);
+bestEl.textContent=best;
+function moveTarget(){const pad=42;const x=pad+Math.random()*(arena.clientWidth-pad*2);const y=pad+Math.random()*(arena.clientHeight-pad*2);target.style.left=x+'px';target.style.top=y+'px';}
+function begin(){clearInterval(timer);score=0;time=20;combo=0;playing=true;scoreEl.textContent='0';timeEl.textContent='20';comboEl.textContent='';overlay.classList.add('hidden');target.classList.add('show');moveTarget();timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)finish()},1000)}
+function finish(){playing=false;clearInterval(timer);target.classList.remove('show');if(score>best){best=score;localStorage.setItem('srcarro-taprush-best',String(best));bestEl.textContent=best}document.getElementById('overlayTitle').textContent='¡Tiempo!';
+document.getElementById('overlayText').textContent='Conseguiste '+score+' puntos. '+(score>=best?'¡Nuevo récord!':'Tu récord es '+best+'.')+' ¿Podés superarlo?';document.getElementById('start').textContent='JUGAR OTRA VEZ';overlay.classList.remove('hidden')}
+target.addEventListener('pointerdown',e=>{e.preventDefault();if(!playing)return;score++;combo++;scoreEl.textContent=score;comboEl.textContent=combo>=5?'RACHA x'+combo:'';moveTarget()});
+document.getElementById('start').addEventListener('click',begin);
+window.addEventListener('resize',()=>{if(playing)moveTarget()});
+</script>
+</body>
+</html>
